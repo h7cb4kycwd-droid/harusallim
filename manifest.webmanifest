@@ -1,0 +1,27 @@
+{
+ "name": "하루살림 가계부",
+ "short_name": "하루살림",
+ "description": "한 줄로 적으면 달력이 채워지는 가계부",
+ "lang": "ko",
+ "dir": "ltr",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#06222e",
+ "theme_color": "#06222e",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
