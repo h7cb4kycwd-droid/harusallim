@@ -1,6 +1,6 @@
 /* 하루살림 홈 화면 웹앱: 앱 파일을 폰에 보관해 두고 그걸로 열어요. 가계부 기록은 여기 말고 폰 안 저장소에 있어요.
    새 버전은 이 파일이 바뀔 때만 받고, 받아 온 파일이 하루살림이 아니면 받지 않아요. 사이트를 지워도 폰에 있는 앱은 그대로 열려요. */
-const V='hrsl-59fdeed0ad';
+const V='hrsl-a5c7e29454';
 const FILES=['./','index.html','manifest.webmanifest','icon.png'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
  const got=await Promise.all(FILES.map(async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok||r.redirected)throw new Error(f);return[f,r]}));
