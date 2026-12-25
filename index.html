@@ -346,7 +346,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #sheet{position:fixed;inset:0;z-index:60;background:rgba(2,18,25,.5);display:flex;align-items:flex-end;justify-content:center}
 .sp{background:var(--card);width:100%;max-width:560px;max-height:94%;border-radius:22px 22px 0 0;display:flex;flex-direction:column;animation:up .2s ease-out}
 @keyframes up{from{transform:translateY(24px);opacity:.5}}
-.sh{display:flex;align-items:center;gap:6px;padding:10px 6px 2px 18px}.sh h2{flex:1;margin:0;font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh{display:flex;align-items:center;gap:6px;padding:10px 6px 2px 18px}.sh .shb{flex:none;min-height:40px;padding:0 18px;font-size:16px;font-weight:800;border-radius:12px;margin-left:4px}.sh h2{flex:1;margin:0;font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb{overflow:auto;padding:4px 16px calc(28px + env(safe-area-inset-bottom));overscroll-behavior:contain}
 .fl{display:block;font-size:14px;font-weight:700;color:var(--mute);margin:16px 2px 7px}
 .in{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;font-size:16px}
@@ -1406,13 +1406,13 @@ function searchRes(){const q=S.sq.trim().toLowerCase();if(!q)return'<div class="
  return`<div class="card"><p class="hint">${L.length}건 · 지출 ${won(o)} · 수입 ${won(i)}</p>${h}</div>`}
 
 /* ---------- 시트·대화상자 ---------- */
-function sheet(title,body){const el=$('#sheet');el.innerHTML=`<div class="sp" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sh"><h2>${esc(title)}</h2><button class="ib" data-act="close" aria-label="닫기">${svg(IC.x)}</button></div><div class="sb">${body}</div></div>`;el.hidden=false}
+function sheet(title,body,hb){const el=$('#sheet');el.innerHTML=`<div class="sp" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sh"><h2>${esc(title)}</h2>${hb?`<button class="btn p shb" data-act="${hb.act}">${esc(hb.label)}</button>`:''}<button class="ib" data-act="close" aria-label="닫기">${svg(IC.x)}</button></div><div class="sb">${body}</div></div>`;el.hidden=false}
 function closeSheet(){const el=$('#sheet');el.hidden=true;el.innerHTML='';S.F=null;S.AF=null;S.sheetKey=null;if(S.capCtl){S.capCtl.abort();S.capCtl=null}}
 const sbody=h=>{const b=$('#sheet .sb');if(b)b.innerHTML=h};
 function ask(msg,ok='확인',danger){return choose(msg,[ok],danger).then(i=>i===0)}
 function choose(msg,opts,danger){return new Promise(res=>{const d=$('#dlg'),col=opts.some(o=>o.length>7),X='<button class="btn" data-r="-1">취소</button>',B=opts.map((o,i)=>`<button class="btn ${danger&&i===opts.length-1?'dz':col&&i?'':'p'}" data-r="${i}">${esc(o)}</button>`).join('');d.innerHTML=`<div class="dp" role="alertdialog" aria-modal="true"><p>${esc(msg)}</p><div class="btns${col?' col':''}">${col?B+X:X+B}</div></div>`;d.hidden=false;
  d.onclick=e=>{const b=e.target.closest('[data-r]');if(!b&&e.target!==d)return;d.hidden=true;d.onclick=null;res(b?+b.dataset.r:-1)};const f=d.querySelector('[data-r="0"]');if(f)f.focus()})}
-let tT=0;function toast(msg,o={}){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${o.act?`<button data-t="a">${esc(o.label||'고치기')}</button>`:''}${o.undo?'<button data-t="u">되돌리기</button>':''}`;t.hidden=false;t.style.bottom=($('#dock').offsetHeight+12)+'px';
+let tT=0;function toast(msg,o={}){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${o.act?`<button data-t="a">${esc(o.label||'고치기')}</button>`:''}${o.undo?'<button data-t="u">되돌리기</button>':''}`;t.hidden=false;{const b=$('#dock').offsetHeight+12;t.style.bottom=document.documentElement.classList.contains('kb')?`calc(${b}px + var(--kb,0px))`:b+'px'}
  t.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;t.hidden=true;if(b.dataset.t==='u'){o.undo();toast('되돌렸어요')}else o.act()};clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true},o.undo||o.act?5200:2600)}
 
 /* 내역 쓰기·고치기 */
@@ -1420,7 +1420,7 @@ function openTx(tx,o={}){const R=o.rule;const e=R?{...R,d:R.from||o.d||today()}:
  if(!R&&!tx&&o.n&&!o.c&&e.t!=='tr'){const g=guess(o.n,e.t);if(g.c)e.c=g.c;if(g.a&&!o.s)e.s=g.a}
  if(o.dup){e.id=null;e.d=today();e.ig=null;e.ii=null;e.iN=null;e.rid=null;e.ts=null;e.au=null;e.gp=null;e.gn=null}
  S.F={mode:R?'rule':tx&&!o.dup?'edit':'new',orig:R||(o.dup?null:tx)||null,e,f:R?(R.f||'m'):'',inst:0,cT:!!(tx||R||o.c),aT:!!(tx||R||o.s),s2:!!(o.s2&&!tx&&!R&&o.a)};
- sheet(R?(R.id?'반복 내역 고치기':'반복 내역 만들기'):S.F.mode==='edit'?'내역 고치기':'내역 쓰기',formBody());fillForm()}
+ sheet(R?(R.id?'반복 내역 고치기':'반복 내역 만들기'):S.F.mode==='edit'?'내역 고치기':'내역 쓰기',formBody(),{act:'fsave',label:S.F.mode==='new'?'등록':'저장'});fillForm()}
 function formBody(){const F=S.F,e=F.e,rule=F.mode==='rule',s2=F.s2;
  return`${F.mode==='edit'&&e.ig&&e.iN>1?instCard(e):''}${s2?`<div class="s2sum" id="s2sum"><span class="s2t a-${e.t}">${e.t==='in'?'수입':e.t==='tr'?'이체':'지출'}</span><b>${num(e.a)}원</b><button class="lnk" data-act="s2edit">금액·종류 바꾸기</button></div>`:''}<div id="s1"${s2?' hidden':''}>${F.mode==='new'?`<div class="tools"><button class="chip" data-act="sms">${svg(IC.msg)}결제 문자 붙여넣기</button>${AND?`<button class="chip" data-act="pays">${svg(IC.bell)}결제 알림 가져오기</button>`:PWA?`<button class="chip" data-act="${M.prefs.ai===1?'aigo':'aiS'}">${svg(IC.bell)}결제 알림 가져오기</button>`:AB?'':`<button class="chip" data-act="cap">${svg(IC.img)}캡처 읽기</button>`}</div>`:''}${F.mode==='new'?favChips():''}
  <div class="seg">${[['out','지출'],['in','수입'],['tr','이체']].map(([k,n])=>`<button data-act="ftype" data-k="${k}" class="${e.t===k?'on':''}">${n}</button>`).join('')}</div>
@@ -1433,7 +1433,7 @@ function formBody(){const F=S.F,e=F.e,rule=F.mode==='rule',s2=F.s2;
  ${F.mode!=='edit'?`<label class="fl" for="frep">반복</label><div class="rrow"><select id="frep" class="in">${rule?'':'<option value="">안 함</option>'}<option value="d">매일</option><option value="w">매주</option><option value="m">매월</option><option value="y">매년</option></select><input id="funtil" type="date" class="in" aria-label="반복 끝나는 날 (선택)"></div><p class="hint" id="frh"></p>`:''}
  ${e.rid&&F.mode==='edit'?`<p class="hint">${e.up?'반복으로 앞으로 적힐 예정인 내역이에요.':'반복 내역에서 적힌 기록이에요.'} <button class="lnk" data-act="rule" data-id="${esc(e.rid)}">반복 설정 보기</button></p>`:''}
  <label class="fl" for="fm">메모</label><textarea id="fm" class="in" rows="2"></textarea>${F.mode==='edit'&&(e.gp||e.gn)?`<div id="plw">${plHTML()}</div>`:''}${!rule&&PHOK()?`<div id="phw">${phHTML()}</div>`:''}<p class="err" id="ferr" role="alert"></p>
- <div class="btns">${F.mode==='edit'?'<button class="btn d" data-act="fdel">삭제</button><button class="btn" data-act="fdup">복제</button>':''}${rule?'':'<button class="btn" data-act="favadd">☆ 즐겨찾기</button>'}${rule&&F.orig&&F.orig.id?'<button class="btn d" data-act="rdel">반복 지우기</button>':''}<button class="btn p" data-act="fsave">저장</button></div>`}
+ <div class="btns">${F.mode==='edit'?'<button class="btn d" data-act="fdel">삭제</button><button class="btn" data-act="fdup">복제</button>':''}${rule?'':'<button class="btn" data-act="favadd">☆ 즐겨찾기</button>'}${rule&&F.orig&&F.orig.id?'<button class="btn d" data-act="rdel">반복 지우기</button>':''}<button class="btn p" data-act="fsave">${F.mode==='new'?'등록':'저장'}</button></div>`}
 function plHTML(){const e=S.F&&S.F.e;if(!e||!(e.gp||e.gn))return'';return`<div class="plr"><span class="plt">📍 결제한 곳</span><span class="pln">${esc(e.gn||'알림이 왔을 때 있던 곳이 적혀 있어요')}</span><span class="pla">${aiMapA(e.gp,e.n)}<button class="lnk" data-act="plrm">위치 빼기</button></span></div>`}
 const PHOK=()=>{try{return!!(AB&&AB.photoOk&&AB.photoOk())}catch(e){return false}};
 function phHTML(){const e=S.F&&S.F.e;if(!e)return'';const d=e.ph&&S.phc[e.ph];
@@ -1512,7 +1512,7 @@ function fnInput(){const F=S.F;if(!F)return;const n=$('#fn').value.trim();
  if(!F.cT&&F.e.t!=='tr'){const g=guess(n,F.e.t);if(g.c&&g.c!==F.e.c){F.e.c=g.c;if(g.a&&!F.aT)F.e.s=g.a;chipsUI()}}
  $('#fsug').innerHTML=suggest(n).map((s,i)=>`<button class="chip sm ghost" data-act="fsug" data-i="${i}">${esc(s.n)} ${num(s.a)}</button>`).join('');S.fsug=suggest(n)}
 function curChange(){const c=$('#fcur').value;if(c!=='KRW'&&!pro()){$('#fcur').value='KRW';toast('외화는 프로 기능이에요',{act:openPro,label:'보기'});return}fxUI()}
-async function fsave(){const F=S.F,e={...F.e},err=m=>{$('#ferr').textContent=m};const c=$('#fcur').value;let a=parseAmt($('#fa').value);
+async function fsave(){const F=S.F,e={...F.e},err=m=>{$('#ferr').textContent=m;toast(m);const el=$(/금액/.test(m)?'#fa':/환율/.test(m)?'#ffx':'#fast');if(el&&el.offsetParent){if(el.tagName==='INPUT')try{el.focus({preventScroll:true})}catch(x){}el.scrollIntoView({block:'center',behavior:'smooth'})}};const c=$('#fcur').value;let a=parseAmt($('#fa').value);
  if(!(a>0))return err('금액을 적어 주세요.');
  if(c!=='KRW'){const fx=parseAmt($('#ffx').value);if(!(fx>0))return err('환율을 적어 주세요.');e.cur=c;e.oa=Math.round(a*100)/100;e.fx=fx;a=a*fx;if(fx!==fxOf(c))setPref('fx',{[c]:fx})}else{e.cur='KRW';e.oa=null;e.fx=null}
  e.a=Math.round(a);e.d=$('#fd').value||today();e.n=$('#fn').value.trim();e.m=$('#fm').value.trim();
