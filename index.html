@@ -325,7 +325,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #qprev{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px 0}
 .qamt{margin-left:auto;font:700 16px var(--num)}
 .qamt.no{font:600 14px "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:var(--mute)}
-.sugs{display:flex;gap:6px;overflow-x:auto;width:100%;scrollbar-width:none}.sugs .chip{flex:none}
+.sugs{display:flex;gap:6px;overflow-x:auto;width:100%;scrollbar-width:none}.sugs .chip{flex:none} .sgp{font-size:12px;font-weight:600;opacity:.9}
 #qbar{display:flex;gap:8px;padding:8px 10px 6px;align-items:center}
 #q{flex:1;height:48px;border-radius:15px;border:1.5px solid var(--line);background:var(--soft);padding:0 14px;font-size:16px}
 #q:focus{border-color:var(--acc);outline:none;background:var(--card)}
@@ -758,7 +758,15 @@ function parseLine(raw,base){const T=today();const r={t:'out',d:base||T,a:null,n
  r.n=s.replace(/\s+/g,' ').trim().replace(/원$/,'').trim();
  if(r.t!=='tr'){const g=guess(r.n,r.tset?r.t:null);if(g.c){r.c=g.c;if(!r.tset)r.t=M.cats[g.c].k}if(g.a&&!r.s)r.s=g.a;if(!r.c||!M.cats[r.c]||M.cats[r.c].k!==r.t)r.c=r.t==='in'?'etcin':'etc'}
  if(!r.s)r.s=defAsset();return r}
-function suggest(n){n=String(n||'').trim().toLowerCase();if(!n)return[];const seen=new Set(),r=[];for(const t of TX){if(!t.n||t.t==='tr'||t.iN)continue;const k=t.n.toLowerCase();if(seen.has(k)||!k.includes(n)||k===n)continue;seen.add(k);r.push({n:t.n,a:t.a,c:t.c,s:t.s});if(r.length>=4)break}return r}
+const JM=(()=>{const I='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',V=['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅗㅏ','ㅗㅐ','ㅗㅣ','ㅛ','ㅜ','ㅜㅓ','ㅜㅔ','ㅜㅣ','ㅠ','ㅡ','ㅡㅣ','ㅣ'],
+ F=['','ㄱ','ㄲ','ㄱㅅ','ㄴ','ㄴㅈ','ㄴㅎ','ㄷ','ㄹ','ㄹㄱ','ㄹㅁ','ㄹㅂ','ㄹㅅ','ㄹㅌ','ㄹㅍ','ㄹㅎ','ㅁ','ㅂ','ㅂㅅ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'],
+ C={'ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ','ㅘ':'ㅗㅏ','ㅙ':'ㅗㅐ','ㅚ':'ㅗㅣ','ㅝ':'ㅜㅓ','ㅞ':'ㅜㅔ','ㅟ':'ㅜㅣ','ㅢ':'ㅡㅣ'};
+ return s=>{let o='';for(const ch of String(s||'').toLowerCase().replace(/\s+/g,'')){const c=ch.charCodeAt(0)-44032;o+=c>=0&&c<11172?I[(c/588)|0]+V[((c%588)/28)|0]+F[c%28]:(C[ch]||ch)}return o}})();
+let SGT=null,SGL=[];
+function sugIdx(){if(SGT===TX)return SGL;SGT=TX;SGL=[];const seen=new Set();for(const t of TX){if(!t.n||t.t==='tr'||t.iN||t.demo)continue;const k=lkey(t.n);if(!k||seen.has(k))continue;seen.add(k);SGL.push({j:JM(t.n),n:t.n,a:t.a,c:t.c,s:t.s})}return SGL}
+function suggest(n){const q=JM(n);if(!q)return[];const ex=[],pre=[],sub=[];for(const o of sugIdx()){if(o.j===q)ex.push(o);else if(o.j.startsWith(q)){if(pre.length<4)pre.push(o)}else if(sub.length<4&&o.j.includes(q))sub.push(o);if(ex.length&&pre.length>=3)break}
+ return ex.concat(pre,sub).slice(0,4).map(o=>({n:o.n,a:o.a,c:o.c,s:o.s}))}
+const sugChip=(s,i,act,ha)=>`<button class="chip sm ghost" data-act="${act}" data-i="${i}">${esc(s.n)}${s.a>0?ha?` <small class="sgp">지난번 ${num(s.a)}</small>`:` ${num(s.a)}`:''}</button>`;
 
 /* ---------- 결제 문자 읽기 ---------- */
 
@@ -1510,7 +1518,7 @@ function amtHint(){const el=$('#famt');if(!el)return;const raw=$('#fa').value,v=
 function repHint(){const el=$('#frh');if(!el)return;const v=$('#frep').value,d=$('#fd').value||today();el.textContent=v?`${freqLabel({f:v,from:d,day:+d.slice(8)})}마다 알아서 적혀요.`:''}
 function fnInput(){const F=S.F;if(!F)return;const n=$('#fn').value.trim();
  if(!F.cT&&F.e.t!=='tr'){const g=guess(n,F.e.t);if(g.c&&g.c!==F.e.c){F.e.c=g.c;if(g.a&&!F.aT)F.e.s=g.a;chipsUI()}}
- $('#fsug').innerHTML=suggest(n).map((s,i)=>`<button class="chip sm ghost" data-act="fsug" data-i="${i}">${esc(s.n)} ${num(s.a)}</button>`).join('');S.fsug=suggest(n)}
+ const sg=suggest(n),ha=parseAmt($('#fa').value)>0;$('#fsug').innerHTML=sg.map((s,i)=>sugChip(s,i,'fsug',ha)).join('');S.fsug=sg}
 function curChange(){const c=$('#fcur').value;if(c!=='KRW'&&!pro()){$('#fcur').value='KRW';toast('외화는 프로 기능이에요',{act:openPro,label:'보기'});return}fxUI()}
 async function fsave(){const F=S.F,e={...F.e},err=m=>{$('#ferr').textContent=m;toast(m);const el=$(/금액/.test(m)?'#fa':/환율/.test(m)?'#ffx':'#fast');if(el&&el.offsetParent){if(el.tagName==='INPUT')try{el.focus({preventScroll:true})}catch(x){}el.scrollIntoView({block:'center',behavior:'smooth'})}};const c=$('#fcur').value;let a=parseAmt($('#fa').value);
  if(!(a>0))return err('금액을 적어 주세요.');
@@ -1554,9 +1562,9 @@ async function rdel(){const r=S.F.orig;if(!await ask('이 반복을 지울까요
 
 /* 한 줄 입력창 */
 function qBase(){return S.tab==='home'?S.sel:today()}
-function qInput(){const v=$('#q').value;if(!v.trim()){S.qp=null;S.q={};$('#qprev').hidden=true;return}S.qp=parseLine(v,qBase());const p={...S.qp,...S.q};if(p.t!=='tr'&&(!M.cats[p.c]||M.cats[p.c].k!==p.t))p.c=p.t==='in'?'etcin':'etc';
- const c=p.t==='tr'?null:catOf(p.c),A=assetOf(p.s),B=assetOf(p.to),sg=p.a?[]:suggest(p.n).slice(0,4);S.qs=sg;
- $('#qprev').innerHTML=`<button class="chip sm" data-act="qtype" aria-label="지출·수입 바꾸기">${p.t==='in'?'수입':p.t==='tr'?'이체':'지출'}</button><label class="chip sm dchip">${esc(dLabel(p.d))}<input type="date" id="qd" value="${p.d}" aria-label="날짜 바꾸기"></label>${c?`<button class="chip sm" data-act="qpick" data-k="c"><span class="em" aria-hidden="true">${cemo(c)}</span>${esc(c.n)}</button>`:''}<button class="chip sm" data-act="qpick" data-k="s">${esc(A?A.n:'결제수단')}${B?' → '+esc(B.n):''}</button>${p.inst>1?`<span class="chip sm">${p.inst}개월 할부</span>`:''}${p.cur!=='KRW'?`<span class="chip sm">${esc(fmtF(p.cur,p.oa))}</span>`:''}<b class="qamt${p.a?'':' no'}">${p.a?won(p.a):'금액도 같이 적어요'}</b>${sg.length?`<div class="sugs">${sg.map((s,i)=>`<button class="chip sm ghost" data-act="qsug" data-i="${i}">${esc(s.n)} ${num(s.a)}</button>`).join('')}</div>`:''}`;
+function qInput(){const v=$('#q').value;if(!v.trim()){S.qp=null;S.q={};S.qpk=null;$('#qprev').hidden=true;return}S.qp=parseLine(v,qBase());const p={...S.qp,...S.q};if(p.t!=='tr'&&(!M.cats[p.c]||M.cats[p.c].k!==p.t))p.c=p.t==='in'?'etcin':'etc';
+ const c=p.t==='tr'?null:catOf(p.c),A=assetOf(p.s),B=assetOf(p.to),sg=S.qpk&&S.qpk===lkey(p.n)?[]:suggest(p.n);S.qs=sg;
+ $('#qprev').innerHTML=`<button class="chip sm" data-act="qtype" aria-label="지출·수입 바꾸기">${p.t==='in'?'수입':p.t==='tr'?'이체':'지출'}</button><label class="chip sm dchip">${esc(dLabel(p.d))}<input type="date" id="qd" value="${p.d}" aria-label="날짜 바꾸기"></label>${c?`<button class="chip sm" data-act="qpick" data-k="c"><span class="em" aria-hidden="true">${cemo(c)}</span>${esc(c.n)}</button>`:''}<button class="chip sm" data-act="qpick" data-k="s">${esc(A?A.n:'결제수단')}${B?' → '+esc(B.n):''}</button>${p.inst>1?`<span class="chip sm">${p.inst}개월 할부</span>`:''}${p.cur!=='KRW'?`<span class="chip sm">${esc(fmtF(p.cur,p.oa))}</span>`:''}<b class="qamt${p.a?'':' no'}">${p.a?won(p.a):'금액도 같이 적어요'}</b>${sg.length?`<div class="sugs">${sg.map((s,i)=>sugChip(s,i,'qsug',p.a>0)).join('')}</div>`:''}`;
  $('#qprev').hidden=false}
 function qSubmit(){const q=$('#q'),v=q.value.trim();if(!v){q.focus();return}const p={...parseLine(v,qBase()),...S.q};
  if(!(p.a>0)){const b=$('#qbar');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');qInput();return}
@@ -1564,7 +1572,7 @@ function qSubmit(){const q=$('#q'),v=q.value.trim();if(!v){q.focus();return}cons
  if(p.t!=='tr'&&(!M.cats[p.c]||M.cats[p.c].k!==p.t))p.c=p.t==='in'?'etcin':'etc';
  const e={t:p.t,d:p.d,a:p.a,n:p.n||(p.t==='tr'?'이체':catOf(p.c).n),c:p.t==='tr'?null:p.c,s:p.s,to:p.t==='tr'?p.to:null,m:'',cur:p.cur,oa:p.oa,fx:p.fx};let undo,x=null;
  if(p.inst>1&&p.t==='out'){const L=saveInst(e,p.inst);undo=()=>batch(()=>L.forEach(delTx))}else{x=putTx(e);undo=()=>delTx(x)}
- if(e.t!=='tr')learn(e.n,e.c,e.s);q.value='';S.q={};S.qp=null;$('#qprev').hidden=true;
+ if(e.t!=='tr')learn(e.n,e.c,e.s);q.value='';S.q={};S.qp=null;S.qpk=null;$('#qprev').hidden=true;
  toast(`${e.d!==qBase()?dLabel(e.d)+' · ':''}${e.n} ${won(e.a)} · ${e.t==='tr'?'이체':catOf(e.c).n}`,{undo,act:x?()=>{const t=ALL.find(z=>z.id===x.id);if(t)openTx(t)}:null})}
 function openPick(k){const p={...(S.qp||{}),...S.q};if(k==='c'){const cats=Object.values(M.cats).filter(c=>c.k===p.t).sort(byO);sheet('분류 고르기',`<div class="chips">${cats.map(c=>`<button class="chip${p.c===c.id?' on':''}" data-act="qset" data-k="c" data-id="${esc(c.id)}"><span class="em" aria-hidden="true">${cemo(c)}</span>${esc(c.n)}</button>`).join('')}</div><p class="hint">고친 분류는 다음부터 같은 이름에 알아서 붙어요.</p>`)}
  else sheet('결제수단 고르기',`<div class="chips">${assetsSorted().map(a=>`<button class="chip${p.s===a.id?' on':''}" data-act="qset" data-k="s" data-id="${esc(a.id)}"><span class="em" aria-hidden="true">${aemo(a)}</span>${esc(a.n)}</button>`).join('')}</div>`)}
@@ -1760,7 +1768,9 @@ const ACT={
  biot:()=>{setPref('bio',!M.prefs.bio);openLockSet()},
  qtype:()=>{const p={...S.qp,...S.q},t=p.t==='in'?'out':'in';S.q.t=t;const g=guess(p.n,t);S.q.c=g.c||(t==='in'?'etcin':'etc');qInput();$('#q').focus()},
  qpick:d=>openPick(d.k),qset:d=>{S.q[d.k]=d.id;closeSheet();qInput();$('#q').focus()},
- qsug:d=>{const s=(S.qs||[])[+d.i];if(!s)return;const q=$('#q');q.value=s.n+' '+s.a;if(s.c)S.q.c=s.c;if(s.s)S.q.s=s.s;qInput();q.focus()}
+ qsug:d=>{const s=(S.qs||[])[+d.i];if(!s)return;const q=$('#q'),p=S.qp||{};let v=q.value.replace(/\s+/g,' ').trim(),sign='';if(/^[+＋\-－]/.test(v)){sign=v[0];v=v.slice(1).trim()}
+  const rest=v?v.split(' '):[];for(const w of String(p.n||'').split(' ').filter(Boolean)){let i=rest.indexOf(w);if(i<0)i=rest.findIndex(x=>x.startsWith(w));if(i>=0)rest.splice(i,1)}
+  const L=[s.n,...rest];if(!(p.a>0)&&s.a>0)L.push(num(s.a));q.value=sign+L.join(' ');if(s.c)S.q.c=s.c;if(s.s)S.q.s=s.s;S.qpk=lkey(s.n);qInput();q.focus()}
 };
 Object.assign(ACT,{aiS:()=>openAiS(),aigo:()=>aiGo(),aipaste:()=>aiPaste(),aiguide:()=>openAiGuide(),aiman:()=>openAiManual(),aicancel:()=>{LS.set('aiw',0);closeSheet()},
  aiq:()=>{S.aiR={saved:[],skip:[],old:0,n:1,R:{made:[],gone:[]}};openAiRes()},aiqsave:()=>aiqSave(),
